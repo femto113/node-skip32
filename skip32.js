@@ -15,19 +15,21 @@
 
    Not copyright, no rights reserved.
 */
-function Skip32(key, lpadZero) {
+function Skip32(key) {
     // If key seems to be a valid hex string parse it into an array of bytes
-    if (typeof key === 'string' && key.match(/^([0-9A-Fa-f]{2})+$/)) {
+    if (typeof key === 'string') {
+      if (!key.match(/^([0-9A-Fa-f]{2}){10}$/)) {
+        throw new Error('key must be exactly 10 bytes (20 hex characters)');
+      }
       key = key.split(/(..)/).filter(s => s).map(s => parseInt(s, 16))
     }
 
-    // if lpadZero parameter given and truthy left pad array with 0 as needed
-    if (typeof lpadZero !== 'undefined' && lpadZero) {
-      while (key.length < 10) key.unshift(0);
+    if (key.length !== 10) {
+      throw new Error('key must be exactly 10 bytes');
     }
 
     this.key = new Uint8Array(10);
-    for (var i = 0; i < 10; i++) this.key[i] = key[i % key.length];
+    for (var i = 0; i < 10; i++) this.key[i] = key[i];
 }
 
 // NOTE: we expose a KEYLEN constant in case anything needs to code against it,
